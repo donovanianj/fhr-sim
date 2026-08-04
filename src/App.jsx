@@ -58,7 +58,7 @@ const SCENARIOS = {
       "Gradual onset with nadir after the contraction peak, often with reduced variability. Indicates uteroplacental insufficiency.",
     management: "stopOxytocin",
     managementNote: "Late decelerations reflect uteroplacental insufficiency. Stopping oxytocin reduces uterine demand, alongside fluids, oxygen, and repositioning.",
-    baseline: 148, variability: 4, contractionInterval: 160,
+    baseline: 148, variability: 2, contractionInterval: 160,
     decelType: "late", accels: false, tone: "#b9534f",
     maternal: { hr: 102, sbp: 96, dbp: 58, spo2: 96, temp: 99.4 },
   },
@@ -75,10 +75,10 @@ const SCENARIOS = {
   bradycardia: {
     label: "Bradycardia", answer: "brady", nichd: "III",
     teaching:
-      "Baseline below 110 for ten minutes or more. Consider maternal hypotension, cord prolapse, rapid descent, or fetal heart block.",
+      "Baseline below 110 for ten minutes or more, with absent variability. Consider maternal hypotension, cord prolapse, rapid descent, or fetal heart block.",
     management: "fluids",
     managementNote: "Sustained bradycardia often follows maternal hypotension. An IV fluid bolus restores maternal pressure and uteroplacental flow while emergent causes are excluded.",
-    baseline: 96, variability: 5, contractionInterval: 200,
+    baseline: 96, variability: 1, contractionInterval: 200,
     decelType: "none", accels: false, tone: "#8466a8",
     maternal: { hr: 110, sbp: 88, dbp: 52, spo2: 95, temp: 98.8 },
   },
@@ -98,17 +98,17 @@ const SCENARIOS = {
       "Smooth, regular sine-wave oscillation of 5 to 15 bpm, 3 to 5 cycles per minute, with absent variability. Associated with fetal anemia or severe hypoxia.",
     management: "delivery",
     managementNote: "A true sinusoidal pattern is Category III and ominous. It does not respond to conservative measures. Prepare for expedited delivery and evaluate for fetal anemia.",
-    baseline: 140, variability: 2, contractionInterval: 190,
+    baseline: 140, variability: 1, contractionInterval: 190,
     decelType: "none", accels: false, tone: "#b9534f", special: "sinusoidal",
     maternal: { hr: 96, sbp: 110, dbp: 68, spo2: 97, temp: 98.9 },
   },
   prolonged: {
-    label: "Prolonged deceleration", answer: "prolonged", nichd: "III",
+    label: "Prolonged deceleration", answer: "prolonged", nichd: "II",
     teaching:
-      "A decrease of 15 bpm or more lasting between 2 and 10 minutes. Causes include cord prolapse, uterine rupture, abruption, or maternal hypotension.",
+      "A decrease of 15 bpm or more lasting between 2 and 10 minutes, here with absent variability. A single episode like this is Category II; it only becomes Category III if it recurs, or if it persists past 10 minutes and becomes bradycardia. Causes include cord prolapse, uterine rupture, abruption, or maternal hypotension.",
     management: "delivery",
-    managementNote: "A prolonged deceleration that does not recover is Category III. After rapid corrective measures, prepare for expedited delivery if it persists.",
-    baseline: 145, variability: 5, contractionInterval: 200,
+    managementNote: "A prolonged deceleration warrants rapid corrective measures (repositioning, fluids, stopping oxytocin, oxygen) while excluding cord prolapse, abruption, or uterine rupture. Prepare for expedited delivery if it does not resolve or if it recurs.",
+    baseline: 145, variability: 1, contractionInterval: 200,
     decelType: "none", accels: false, tone: "#b9534f", special: "prolonged",
     maternal: { hr: 104, sbp: 92, dbp: 56, spo2: 96, temp: 98.7 },
   },
@@ -215,6 +215,9 @@ function sampleTracing(sc, t, seed, oxytocin, recovery) {
   // baseline drifts toward normal (140) as recovery proceeds
   const effBaseline = sc.baseline + (140 - sc.baseline) * r;
   let fhr = effBaseline + variability;
+  // background trace before accelerations/decelerations/specials are applied,
+  // since true variability is assessed excluding periodic and episodic changes
+  const fhrClean = fhr;
 
   if (sc.accels || r > 0.5) {
     const accelPhase = (t + 40) % 95;
@@ -274,7 +277,7 @@ function sampleTracing(sc, t, seed, oxytocin, recovery) {
 
   fhr = Math.max(FHR_MIN, Math.min(FHR_MAX, fhr));
   toco = Math.max(TOCO_MIN, Math.min(TOCO_MAX, toco));
-  return { fhr, toco, cpm, tachysystole };
+  return { fhr, toco, cpm, tachysystole, fhrClean };
 }
 
 function computeMetrics(data) {
@@ -286,7 +289,10 @@ function computeMetrics(data) {
   const base =
     stable.length > 0 ? stable.reduce((a, b) => a + b, 0) / stable.length : mean;
   const baseline = Math.round(base / 5) * 5;
-  const amp = Math.max(...stable) - Math.min(...stable);
+  // variability is assessed excluding periodic/episodic changes (accelerations,
+  // decelerations), so it's measured from the background trace, not the raw FHR
+  const cleanVals = recent.map((d) => d.fhrClean);
+  const amp = Math.max(...cleanVals) - Math.min(...cleanVals);
   return { baseline, variability: Math.round(amp) };
 }
 
@@ -364,7 +370,7 @@ function App() {
         setElapsed((prev) => {
           const t = prev + BASE_TICK_MS / 1000;
           const s = sampleTracing(sc, t, seedRef.current, oxyRef.current, recoveryRef.current);
-          dataRef.current.push({ t, fhr: s.fhr, toco: s.toco });
+          dataRef.current.push({ t, fhr: s.fhr, toco: s.toco, fhrClean: s.fhrClean });
           const cutoff = t - WINDOW_SECONDS;
           while (dataRef.current.length && dataRef.current[0].t < cutoff)
             dataRef.current.shift();
