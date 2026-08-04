@@ -58,7 +58,7 @@ const SCENARIOS = {
       "Gradual onset with nadir after the contraction peak, often with reduced variability. Indicates uteroplacental insufficiency.",
     management: "stopOxytocin",
     managementNote: "Late decelerations reflect uteroplacental insufficiency. Stopping oxytocin reduces uterine demand, alongside fluids, oxygen, and repositioning.",
-    baseline: 148, variability: 2, contractionInterval: 160,
+    baseline: 148, variability: 4, contractionInterval: 160,
     decelType: "late", accels: false, tone: "#b9534f",
     maternal: { hr: 102, sbp: 96, dbp: 58, spo2: 96, temp: 99.4 },
   },
