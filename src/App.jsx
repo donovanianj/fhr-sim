@@ -82,6 +82,16 @@ const SCENARIOS = {
     decelType: "none", accels: false, tone: "#8466a8",
     maternal: { hr: 110, sbp: 88, dbp: 52, spo2: 95, temp: 98.8 },
   },
+  bradycardiaModerate: {
+    label: "Bradycardia with moderate variability", answer: "brady", nichd: "II",
+    teaching:
+      "Baseline below 110 for ten minutes or more, but with moderate variability preserved. Bradycardia is only Category III when variability is absent; with variability preserved, it remains Category II. Consider maternal hypotension, cord prolapse, rapid descent, or fetal heart block.",
+    management: "fluids",
+    managementNote: "Sustained bradycardia often follows maternal hypotension. An IV fluid bolus restores maternal pressure and uteroplacental flow while emergent causes are excluded.",
+    baseline: 100, variability: 6, contractionInterval: 200,
+    decelType: "none", accels: false, tone: "#8466a8",
+    maternal: { hr: 104, sbp: 94, dbp: 58, spo2: 96, temp: 98.7 },
+  },
   tachycardia: {
     label: "Tachycardia", answer: "tachy", nichd: "II",
     teaching:
@@ -105,10 +115,10 @@ const SCENARIOS = {
   prolonged: {
     label: "Prolonged deceleration", answer: "prolonged", nichd: "II",
     teaching:
-      "A decrease of 15 bpm or more lasting between 2 and 10 minutes, here with absent variability. A single episode like this is Category II; it only becomes Category III if it recurs, or if it persists past 10 minutes and becomes bradycardia. Causes include cord prolapse, uterine rupture, abruption, or maternal hypotension.",
+      "A decrease of 15 bpm or more lasting between 2 and 10 minutes, here with moderate variability preserved. A single, non-recurring episode like this is Category II; it would only trend toward Category III if it recurred with absent variability, or if it persisted past 10 minutes and became bradycardia. Causes include cord prolapse, uterine rupture, abruption, or maternal hypotension.",
     management: "delivery",
     managementNote: "A prolonged deceleration warrants rapid corrective measures (repositioning, fluids, stopping oxytocin, oxygen) while excluding cord prolapse, abruption, or uterine rupture. Prepare for expedited delivery if it does not resolve or if it recurs.",
-    baseline: 145, variability: 1, contractionInterval: 200,
+    baseline: 145, variability: 6, contractionInterval: 200,
     decelType: "none", accels: false, tone: "#b9534f", special: "prolonged",
     maternal: { hr: 104, sbp: 92, dbp: 56, spo2: 96, temp: 98.7 },
   },
