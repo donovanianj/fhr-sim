@@ -1,11 +1,11 @@
 // -----------------------------------------------------------------------------
 // FHR Sim
-// Version: 1.0.0
+// Version: 1.1.0
 // Author: Ian Donovan
 // Position: MS2 MSTP, UT Southwestern
 // Created: 2026-06-25
-// Last updated: 2026-06-29
-// File: fhr_simulator_1.0.0.jsx
+// Last updated: 2026-08-04
+// File: fhr_simulator_1.1.0.jsx
 //
 // Description:
 // Interactive fetal heart rate and cardiotocography training simulator for obstetrics.
@@ -270,8 +270,9 @@ function sampleTracing(sc, t, seed, oxytocin, recovery) {
     if (sc.decelType === "early") {
       fhr -= 22 * atten * Math.exp(-Math.pow((p - 0.5) * 4, 2));
     } else if (sc.decelType === "late") {
-      const shifted = p - 0.25;
-      if (shifted > 0) fhr -= 28 * atten * Math.exp(-Math.pow((shifted - 0.4) * 4, 2));
+      // nadir lags well past the contraction peak (p = 0.5), unlike early
+      // decels, so it reads as clearly offset rather than near-symmetric
+      fhr -= 28 * atten * Math.exp(-Math.pow((p - 0.75) * 5, 2));
     } else if (sc.decelType === "variable") {
       const onset = 0.3 + 0.15 * Math.sin(seed + t / interval);
       const d = Math.abs(p - onset);
