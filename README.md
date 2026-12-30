@@ -7,6 +7,8 @@ runs a three-step interpretation exercise: recognize the pattern, assign the
 NICHD category, and choose the appropriate next step. When a correct
 intervention is selected, the tracing responds and resolves toward baseline.
 
+**Live demo:** <https://donovanianj.github.io/fhr-sim/> (runs in any browser, nothing to install).
+
 ![Screenshot](docs/screenshot.png)
 
 > Educational tool for rotation practice only. Not a medical device and not for

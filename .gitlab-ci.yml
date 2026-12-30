@@ -1,0 +1,19 @@
+# Builds the Vite app and publishes it with GitLab Pages.
+# The site is served from a sub-path (/fhr-sim/), so the build uses relative
+# asset URLs instead of changing vite.config.js.
+image: node:22-alpine
+
+pages:
+  stage: deploy
+  script:
+    - npm ci --no-audit --no-fund
+    - npx vite build --base=./
+    # GitLab Pages publishes the "public" directory. Vite has already copied
+    # the static files from public/ into dist/, so dist/ replaces it here.
+    - rm -rf public
+    - mv dist public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
